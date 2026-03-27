@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#e9eef3" />
+  <meta name="description" content="State Pulse - real-time internal state check tool" />
+  <title>State Pulse</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="eyebrow">Personal Operating System</div>
+      <h1>State Pulse</h1>
+      <p class="subtitle">
+        Real-time internal state check for faster, better next moves.
+      </p>
+    </header>
+
+    <main class="app-main">
+      <section class="panel summary-panel">
+        <div class="panel-head">
+          <h2>Today</h2>
+          <button id="todayOnlyBtn" class="ghost-btn" type="button" aria-pressed="false">
+            Today only
+          </button>
+        </div>
+
+        <div class="summary-grid">
+          <article class="summary-card">
+            <span class="summary-label">Pulses today</span>
+            <strong id="summaryPulsesToday">0</strong>
+          </article>
+
+          <article class="summary-card">
+            <span class="summary-label">Latest state</span>
+            <strong id="summaryLatestState">—</strong>
+          </article>
+
+          <article class="summary-card">
+            <span class="summary-label">Latest decision</span>
+            <strong id="summaryLatestDecision">—</strong>
+          </article>
+
+          <article class="summary-card">
+            <span class="summary-label">Top input today</span>
+            <strong id="summaryTopInput">—</strong>
+          </article>
+        </div>
+
+        <div class="summary-inline">
+          <div class="inline-stat">
+            <span class="inline-label">Top decision today</span>
+            <strong id="summaryTopDecision">—</strong>
+          </div>
+          <div class="inline-stat">
+            <span class="inline-label">This week</span>
+            <strong id="summaryWeekDecision">—</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel quick-panel">
+        <div class="panel-head">
+          <h2 id="formTitle">Quick Add Pulse</h2>
+          <button id="resetFormBtn" class="ghost-btn hidden" type="button">
+            Cancel edit
+          </button>
+        </div>
+
+        <form id="pulseForm" class="pulse-form">
+          <input type="hidden" id="pulseId" />
+
+          <div class="form-grid">
+            <label class="field">
+              <span>Date</span>
+              <input id="date" name="date" type="date" required />
+            </label>
+
+            <label class="field">
+              <span>Time</span>
+              <input id="time" name="time" type="time" required />
+            </label>
+          </div>
+
+          <fieldset class="field-group">
+            <legend>Current State</legend>
+            <div id="stateOptions" class="chip-grid single-grid"></div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>Inputs / Likely Influences</legend>
+            <div id="inputOptions" class="chip-grid"></div>
+
+            <div class="custom-input-row">
+              <input
+                id="customInput"
+                type="text"
+                maxlength="30"
+                placeholder="Add custom influence"
+                aria-label="Add custom influence"
+              />
+              <button id="addCustomInputBtn" class="secondary-btn" type="button">
+                Add
+              </button>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>Context</legend>
+            <div id="contextOptions" class="chip-grid single-grid"></div>
+          </fieldset>
+
+          <fieldset class="field-group field-group-important">
+            <legend>Decision / Next Move</legend>
+            <div id="decisionOptions" class="chip-grid single-grid"></div>
+          </fieldset>
+
+          <label class="field">
+            <span>Optional Note</span>
+            <input
+              id="note"
+              name="note"
+              type="text"
+              maxlength="90"
+              placeholder="Very short note"
+              autocomplete="off"
+            />
+          </label>
+
+          <div class="form-actions">
+            <button id="saveBtn" class="primary-btn" type="submit">Save Pulse</button>
+            <button id="clearBtn" class="ghost-btn" type="button">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel filters-panel">
+        <div class="panel-head">
+          <h2>Search & Filter</h2>
+          <button id="clearFiltersBtn" class="ghost-btn" type="button">
+            Clear filters
+          </button>
+        </div>
+
+        <div class="filters-grid">
+          <label class="field">
+            <span>Date</span>
+            <input id="filterDate" type="date" />
+          </label>
+
+          <label class="field">
+            <span>State</span>
+            <select id="filterState">
+              <option value="">All</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Input</span>
+            <select id="filterInput">
+              <option value="">All</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Context</span>
+            <select id="filterContext">
+              <option value="">All</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Decision</span>
+            <select id="filterDecision">
+              <option value="">All</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel actions-panel">
+        <div class="panel-head">
+          <h2>Data</h2>
+        </div>
+
+        <div class="data-actions">
+          <button id="exportJsonBtn" class="secondary-btn" type="button">Export JSON</button>
+          <label class="secondary-btn file-label">
+            Import JSON
+            <input id="importJsonInput" type="file" accept="application/json" />
+          </label>
+        </div>
+      </section>
+
+      <section class="panel list-panel">
+        <div class="panel-head">
+          <h2>Pulses</h2>
+          <div class="list-meta" id="resultsMeta">0 entries</div>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          No pulses yet. Add one above.
+        </div>
+
+        <div id="pulseList" class="pulse-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <button id="fabBtn" class="fab" type="button" aria-label="Quick add pulse">+</button>
+
+  <template id="pulseCardTemplate">
+    <article class="pulse-card">
+      <div class="pulse-top">
+        <div class="pulse-time-block">
+          <div class="pulse-time"></div>
+          <div class="pulse-date"></div>
+        </div>
+        <div class="pulse-state-badge"></div>
+      </div>
+
+      <div class="pulse-body">
+        <div class="pulse-row">
+          <span class="pulse-label">Inputs</span>
+          <div class="pulse-chips pulse-inputs"></div>
+        </div>
+
+        <div class="pulse-row">
+          <span class="pulse-label">Context</span>
+          <div class="pulse-value pulse-context"></div>
+        </div>
+
+        <div class="pulse-row pulse-row-important">
+          <span class="pulse-label">Decision</span>
+          <div class="pulse-value pulse-decision"></div>
+        </div>
+
+        <div class="pulse-row pulse-note-row hidden">
+          <span class="pulse-label">Note</span>
+          <div class="pulse-value pulse-note"></div>
+        </div>
+      </div>
+
+      <div class="pulse-actions">
+        <button class="ghost-btn edit-btn" type="button">Edit</button>
+        <button class="ghost-btn danger-btn delete-btn" type="button">Delete</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
